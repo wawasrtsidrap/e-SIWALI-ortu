@@ -1,0 +1,26 @@
+{
+  "name": "e-SIWALI Ortu — Pantau Siswa SRMA Sidrap",
+  "short_name": "e-SIWALI Ortu",
+  "description": "Aplikasi resmi Orang Tua & Wali Siswa untuk memantau kehadiran kegiatan asrama, kesehatan, izin, ekstrakurikuler, pembinaan, dan rapor keasramaan.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8FAFC",
+  "theme_color": "#071728",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

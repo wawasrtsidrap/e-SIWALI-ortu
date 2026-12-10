@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#071728">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="e-SIWALI Ortu">
+  <title>e-SIWALI Ortu — Pantau Siswa SRMA Sidrap</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          colors: {
+            navy: { DEFAULT: '#0B2545', 700: '#071728' },
+            maroon: { DEFAULT: '#7F1D1D', 700: '#651313' }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="./batik.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+
+<body class="font-sans antialiased min-h-[100dvh] flex flex-col">
+  <div class="ortu-batik-backdrop" aria-hidden="true"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. LAYAR LOGIN ORANG TUA (NISN + TANGGAL LAHIR ANAK) -->
+  <!-- ===================================================================== -->
+  <section id="ortuLoginScreen" class="relative z-10 flex-1 flex flex-col justify-between min-h-[100dvh] text-white ortu-hero-batik overflow-hidden"
+    style="background: linear-gradient(155deg, #040B16 0%, #071728 45%, #2D0812 100%);">
+
+    <div class="relative z-10 max-w-md w-full mx-auto px-4 pt-7 pb-4 flex-1 flex flex-col justify-center space-y-5">
+      <!-- Identitas Sekolah -->
+      <div class="flex flex-col items-center text-center space-y-2.5">
+        <div class="w-16 h-16 rounded-2xl bg-white p-1.5 shadow-xl ring-2 ring-cyan-400/50 flex items-center justify-center">
+          <img src="./icon-192.png" alt="Logo e-SIWALI Ortu" class="w-full h-full object-contain rounded-xl">
+        </div>
+        <div class="inline-flex items-center space-x-2 bg-slate-900/80 border border-emerald-400/35 px-3 py-1 rounded-full text-[11px] font-semibold text-emerald-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Portal Resmi Orang Tua &amp; Wali Siswa</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight">
+          Selamat Datang di <span class="whitespace-nowrap inline-block text-amber-300">e&#8209;SIWALI Ortu</span>
+        </h1>
+        <p class="text-xs text-slate-300 leading-relaxed max-w-sm">
+          Pantau kehadiran kegiatan, kondisi kesehatan, izin asrama, ekstrakurikuler, pembinaan, hingga rapor resmi ananda secara real-time.
+        </p>
+      </div>
+
+      <!-- Banner Install PWA (Muncul jika belum terpasang sebagai App) -->
+      <div id="ortuInstallBannerLogin" class="hidden bg-white/10 backdrop-blur-md border border-cyan-400/40 rounded-2xl p-3.5 text-left space-y-2 shadow-lg">
+        <div class="flex items-center justify-between gap-2.5">
+          <div class="flex items-center space-x-2.5 min-w-0">
+            <img src="./icon-192.png" alt="App" class="w-9 h-9 rounded-xl border border-white/25 flex-shrink-0">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-white">Pasang Aplikasi di HP Anda</div>
+              <div id="ortuInstallSubLogin" class="text-[10.5px] text-cyan-200 leading-snug">Buka cepat dari layar utama tanpa perlu mencari link.</div>
+            </div>
+          </div>
+          <button type="button" id="btnInstallPwaLogin" onclick="triggerInstallPwa()"
+            class="hidden px-3 py-1.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-[11px] flex-shrink-0 shadow transition">
+            Pasang
+          </button>
+        </div>
+        <div id="ortuIosGuideLogin" class="hidden text-[10.5px] text-amber-200 bg-black/30 rounded-xl px-2.5 py-1.5 border border-amber-400/25">
+          Di iPhone Safari: ketuk ikon <strong>Bagikan (Share)</strong> di bawah lalu pilih <strong>Tambahkan ke Layar Utama (Add to Home Screen)</strong>.
+        </div>
+      </div>
+
+      <!-- Kartu Login NISN + Tanggal Lahir -->
+      <div class="bg-white text-slate-900 rounded-2xl shadow-2xl border border-white/20 p-5 sm:p-6 space-y-4">
+        <div class="border-b border-slate-100 pb-2.5">
+          <h2 class="text-base font-black text-[#071728]">Masuk Menggunakan Data Anak</h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">Privasi terjaga — Anda hanya dapat melihat data milik anak Anda sendiri.</p>
+        </div>
+
+        <form id="formOrtuLogin" onsubmit="event.preventDefault(); submitParentLogin();" class="space-y-3.5">
+          <div>
+            <label for="ortuLoginNisn" class="block text-xs font-bold text-slate-700 mb-1">NISN Siswa</label>
+            <input type="text" id="ortuLoginNisn" inputmode="numeric" required placeholder="Contoh: 0071234561"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy transition">
+          </div>
+          <div>
+            <label for="ortuLoginTglLahir" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Lahir Anak</label>
+            <input type="date" id="ortuLoginTglLahir" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy transition">
+            <p class="text-[10.5px] text-slate-400 mt-1">Pilih tanggal, bulan, dan tahun lahir anak sesuai data terdaftar di asrama.</p>
+          </div>
+          <label class="flex items-center space-x-2 text-xs text-slate-600 select-none cursor-pointer">
+            <input type="checkbox" id="ortuRememberChk" checked class="rounded border-slate-300 text-navy focus:ring-navy">
+            <span>Ingat login di HP ini agar langsung masuk saat aplikasi dibuka</span>
+          </label>
+          <button type="submit" id="btnOrtuLoginSubmit"
+            class="w-full py-3 rounded-xl text-white font-extrabold text-sm shadow-lg transition active:scale-[0.99]"
+            style="background: linear-gradient(90deg, #071A30 0%, #162339 45%, #5C1220 100%);">
+            Masuk Pantau Anak
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="relative z-10 text-center text-[10.5px] text-slate-300/75 px-4 pb-4">
+      &copy; 2026 <strong class="text-white">e&#8209;SIWALI Ortu</strong> &bull; Sekolah Rakyat Kab. Sidenreng Rappang
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 2. SHELL APLIKASI ORANG TUA (SETELAH LOGIN) -->
+  <!-- ===================================================================== -->
+  <div id="ortuAppShell" class="hidden relative z-10 flex-1 flex flex-col min-h-[100dvh]">
+    <!-- Topbar Sticky -->
+    <header class="sticky top-0 z-30 bg-gradient-to-r from-[#040B16]/95 via-[#071728]/95 to-[#040B16]/95 backdrop-blur-xl text-white shadow-lg border-b border-cyan-500/20">
+      <div class="h-[3px] w-full bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-600"></div>
+      <div class="max-w-3xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center space-x-2.5 min-w-0">
+          <div id="ortuTopAvatarWrap" class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 overflow-hidden flex items-center justify-center flex-shrink-0 font-black text-xs text-cyan-200">
+            A
+          </div>
+          <div class="min-w-0">
+            <div id="ortuTopChildName" class="text-xs sm:text-sm font-extrabold text-white truncate">Nama Siswa</div>
+            <div id="ortuTopChildMeta" class="text-[10.5px] text-cyan-200/90 truncate">NISN - &bull; Kamar -</div>
+          </div>
+        </div>
+        <div class="flex items-center space-x-1.5 flex-shrink-0">
+          <button type="button" id="btnInstallPwaHeader" onclick="triggerInstallPwa()" title="Pasang ke Layar Utama HP"
+            class="hidden px-2.5 py-1.5 rounded-xl bg-cyan-400/20 hover:bg-cyan-400 text-cyan-200 hover:text-slate-950 border border-cyan-400/40 text-[10.5px] font-bold items-center space-x-1 transition">
+            <span>Install</span>
+          </button>
+          <button type="button" onclick="refreshParentPortalData()" title="Segarkan Data Terbaru"
+            class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 border border-white/15 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+          </button>
+          <button type="button" onclick="logoutParentPortal()" title="Keluar / Ganti Siswa"
+            class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/35 text-[10.5px] font-bold transition">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Konten Utama (Max Width Rapi di HP & Tablet) -->
+    <main id="ortuMainMount" class="flex-1 max-w-3xl w-full mx-auto px-3.5 pt-3.5 pb-24 space-y-4"></main>
+    <div id="ortuFooterMount"></div>
+  </div>
+
+    <!-- TOAST -->
+  <div id="ortuToastWrap" class="fixed top-4 right-4 z-[60] space-y-2 pointer-events-none max-w-xs w-full"></div>
+
+  <script src="./app-tpl-a.js"></script>
+  <script src="./app-tpl-b.js"></script>
+  <script src="./app-tpl-c.js"></script>
+  <script src="./app-rubrik-a.js"></script>
+  <script src="./app-rubrik-b.js"></script>
+  <script src="./app-auth.js"></script>
+  <script src="./app-home.js"></script>
+  <script src="./app-tabs.js"></script>
+  <script src="./app-rapor-tab.js"></script>
+  <script src="./app-rapor-meta.js"></script>
+  <script src="./app-rapor-print.js"></script>
+</body>
+</html>
